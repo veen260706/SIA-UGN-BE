@@ -1,0 +1,1867 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "SIA-GLOBAL API Documentation",
+        "description": "Dokumentasi API untuk Sistem Informasi Akademik (SIA-GLOBAL)",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/admin/statistics": {
+            "get": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Get data statistik pendaftaran",
+                "description": "Hanya untuk role 'admin' atau 'manager'.",
+                "operationId": "64f665383c6d993348f7550928990bcf",
+                "responses": {
+                    "200": {
+                        "description": "Data statistik berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/StatisticsResponse"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/applicants": {
+            "get": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Get list semua pendaftar",
+                "description": "Hanya untuk role 'admin' atau 'manager'. Bisa filter by status.",
+                "operationId": "6fea242fbf44289380c50ddac7416fa6",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter berdasarkan status (draft, submitted, approved, etc)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data pendaftar berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ApplicantProfileResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/applicants/{id}": {
+            "get": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Get detail pendaftar (termasuk wali & dokumen)",
+                "description": "Hanya untuk role 'admin' atau 'manager'.",
+                "operationId": "c70548f1eeb84fe544559bbc7fbf9a4b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID profil pendaftar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data pendaftar berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApplicantProfileResource"
+                                        },
+                                        "relationships": {
+                                            "properties": {
+                                                "guardians": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/GuardianResource"
+                                                    }
+                                                },
+                                                "documents": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ApplicantDocumentResource"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Data tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorNotFound"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/users": {
+            "get": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Get list users (Admin/Manager)",
+                "description": "Hanya untuk role 'admin'. Mengambil semua user KECUALI 'pendaftar'.",
+                "operationId": "f6d27024e880d98d1d484f69c2094c27",
+                "responses": {
+                    "200": {
+                        "description": "Data user berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Create user baru (Admin/Manager)",
+                "description": "Hanya untuk role 'admin'.",
+                "operationId": "b350ff381bd394706e418a5a5b508eba",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "username",
+                                    "password",
+                                    "password_confirmation",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Manager Baru"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "manager@example.com"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "manager01"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "role": {
+                                        "description": "Hanya 'admin' atau 'manager'",
+                                        "type": "string",
+                                        "example": "manager"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/users/{id}": {
+            "put": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Update user (Admin/Manager)",
+                "description": "Hanya untuk role 'admin'.",
+                "operationId": "741c594a357d2b27c639b221d66ad330",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID user yang akan diupdate",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Manager Update"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "manager_update@example.com"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "manager"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User berhasil diubah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "3. Admin"
+                ],
+                "summary": "Delete user (Admin/Manager)",
+                "description": "Hanya untuk role 'admin'.",
+                "operationId": "44eee40ddd4c6892e817da79193968d2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID user yang akan dihapus",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessMessage"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Akses ditolak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "1. Autentikasi"
+                ],
+                "summary": "Register user baru sebagai 'pendaftar'",
+                "operationId": "8e4e3cb7b46126f4696379d3c7eeb4ad",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "username",
+                                    "password",
+                                    "password_confirmation",
+                                    "g-recaptcha-response"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Nindya Pendaftar"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "pendaftar@example.com"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "pendaftar123"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "g-recaptcha-response": {
+                                        "type": "string",
+                                        "example": "token-dari-google"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registrasi Berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginSuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal (misal: email sudah ada, captcha salah)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorValidation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "1. Autentikasi"
+                ],
+                "summary": "Login user (Pendaftar, Admin, Manager)",
+                "description": "Mengembalikan data user dan Bearer Token.",
+                "operationId": "222b2625838e3c57e017987f73598fda",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password",
+                                    "g-recaptcha-response"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "g-recaptcha-response": {
+                                        "type": "string",
+                                        "example": "token-dari-google"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login Berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginSuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Email atau password salah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorUnauthorized"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal (misal: email kosong, captcha salah)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorValidation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/user": {
+            "get": {
+                "tags": [
+                    "1. Autentikasi"
+                ],
+                "summary": "Get data user yang sedang login",
+                "operationId": "961ad57987905b44ae2e2f40b82e76de",
+                "responses": {
+                    "200": {
+                        "description": "Data user berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "1. Autentikasi"
+                ],
+                "summary": "Logout user",
+                "operationId": "ad65cbbd4e9f201619eae184a5961a98",
+                "responses": {
+                    "200": {
+                        "description": "Logout berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logout berhasil"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/forgot-password": {
+            "post": {
+                "tags": [
+                    "1. Autentikasi"
+                ],
+                "summary": "Kirim token 6 digit ke email user",
+                "operationId": "20d78161b19ac6afb56924e74974ec46",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "userlupa@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Email terkirim",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Email reset password telah dikirim."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Email tidak terdaftar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorValidation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/reset-password": {
+            "post": {
+                "tags": [
+                    "1. Autentikasi"
+                ],
+                "summary": "Reset password dengan token 6 digit",
+                "operationId": "0a6624b616e4ba5a310a61d9f7418c35",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "token",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "userlupa@example.com"
+                                    },
+                                    "token": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "passwordbaru123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "passwordbaru123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password berhasil direset",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password berhasil direset."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Token tidak valid atau data tidak sesuai",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorValidation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/programs": {
+            "get": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Mengambil daftar Program Studi yang aktif",
+                "description": "Endpoint publik untuk mengambil list prodi yang bisa dipilih saat pendaftaran.",
+                "operationId": "6e5ad3f6ac107adcd3931d4df77f628f",
+                "responses": {
+                    "200": {
+                        "description": "Data program studi berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Program"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/registration/document-types": {
+            "get": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Mengambil daftar Tipe Dokumen",
+                "description": "Mengambil daftar tipe dokumen yang harus diupload (misal: KTP). Wajib pakai token pendaftar.",
+                "operationId": "c877526684f9e5a00a9fbca88647be53",
+                "responses": {
+                    "200": {
+                        "description": "Data tipe dokumen berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DocumentType"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/profile": {
+            "get": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Get profil pendaftaran user",
+                "description": "Mengambil data profil pendaftar yang sedang login. Wajib pakai token pendaftar.",
+                "operationId": "e6e85dfe037327728e5e6f57e79452d8",
+                "responses": {
+                    "200": {
+                        "description": "Profil berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApplicantProfileResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Profil tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorNotFound"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Membuat atau Memperbarui Profil Pendaftar",
+                "description": "Menyimpan data biodata pendaftar. Wajib pakai token pendaftar.",
+                "operationId": "ba355f325ed7c93ef56379a93f1c05ef",
+                "requestBody": {
+                    "description": "Data biodata pendaftar",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_program",
+                                    "full_name"
+                                ],
+                                "properties": {
+                                    "id_program": {
+                                        "description": "ID dari GET /api/programs",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "example": "Nindya Pendaftar"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "example": "Perempuan"
+                                    },
+                                    "nik": {
+                                        "type": "string",
+                                        "example": "3270000000000001"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Profil berhasil disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApplicantProfileResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorValidation"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/documents": {
+            "get": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Get dokumen user",
+                "description": "Mengambil daftar semua dokumen yang sudah diupload. Wajib pakai token pendaftar.",
+                "operationId": "3c0280845b030efa976fb51221f74c8b",
+                "responses": {
+                    "200": {
+                        "description": "Data dokumen berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ApplicantDocumentResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Upload dokumen pendaftaran",
+                "description": "Upload file (KTP, Ijazah, dll). Wajib pakai token pendaftar.",
+                "operationId": "0c5c684a6ba5f817582a590fbf016171",
+                "requestBody": {
+                    "description": "Upload file (WAJIB pakai 'multipart/form-data')",
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "id_document_type",
+                                    "file"
+                                ],
+                                "properties": {
+                                    "id_document_type": {
+                                        "description": "ID dari GET /api/registration/document-types",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "file": {
+                                        "description": "File (PDF, JPG, PNG maks 5MB)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Dokumen berhasil diupload",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApplicantDocumentResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorValidation"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/documents/{id}": {
+            "delete": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Delete dokumen",
+                "operationId": "9af8f04aaa735a9c887c6a8374c67b1f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID dokumen yang akan dihapus",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dokumen berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessMessage"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Tidak berhak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/guardians": {
+            "get": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Get data wali/orang tua",
+                "operationId": "1378c13d2467af5d88dc576a63cecdb6",
+                "responses": {
+                    "200": {
+                        "description": "Data wali berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/GuardianResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Add data wali/orang tua",
+                "operationId": "49ee5af9d53bd4a91e4ce9f4eb640967",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "relationship_type",
+                                    "full_name"
+                                ],
+                                "properties": {
+                                    "relationship_type": {
+                                        "type": "string",
+                                        "example": "Father"
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "example": "Nama Ayah"
+                                    },
+                                    "occupation": {
+                                        "type": "string",
+                                        "example": "PNS"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Data wali berhasil ditambahkan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/GuardianResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/guardians/{id}": {
+            "put": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Update data wali/orang tua",
+                "operationId": "d5b87df5b35bd366420ca24824c8c691",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID wali yang akan diupdate",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "relationship_type": {
+                                        "type": "string",
+                                        "example": "Father"
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "example": "Nama Ayah Baru"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Data wali berhasil diubah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/GuardianResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Tidak berhak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Delete data wali/orang tua",
+                "operationId": "12e129a1883c76c3549bae5f58b374a3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID wali yang akan dihapus",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data wali berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessMessage"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Tidak berhak",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorForbidden"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/submit": {
+            "post": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Submit final pendaftaran",
+                "description": "Mengunci pendaftaran dan mengubah status menjadi 'submitted'. Wajib pakai token pendaftar.",
+                "operationId": "e8bc64b531f0c74ce8daf9addd31fde5",
+                "responses": {
+                    "200": {
+                        "description": "Pendaftaran berhasil disubmit",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApplicantProfileResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registration/status": {
+            "get": {
+                "tags": [
+                    "2. Pendaftaran"
+                ],
+                "summary": "Get status pendaftaran",
+                "operationId": "611517919d52389714562fe88b17bc98",
+                "responses": {
+                    "200": {
+                        "description": "Status pendaftaran berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "registration_number": {
+                                                    "type": "string",
+                                                    "example": "REG-2025-0001"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "submitted"
+                                                },
+                                                "full_name": {
+                                                    "type": "string",
+                                                    "example": "Nindya Pendaftar"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Profil tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorNotFound"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "UserResource": {
+                "title": "User Resource",
+                "properties": {
+                    "id_user": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Nindya User"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "user@example.com"
+                    },
+                    "username": {
+                        "type": "string",
+                        "example": "nindyauser"
+                    },
+                    "role": {
+                        "type": "string",
+                        "example": "pendaftar"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "LoginSuccessResponse": {
+                "title": "Login Success Response",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Login berhasil"
+                    },
+                    "data": {
+                        "properties": {
+                            "user": {
+                                "$ref": "#/components/schemas/UserResource"
+                            },
+                            "token": {
+                                "type": "string",
+                                "example": "1|aBcDeFgHiJkLmNoPqRsTuVwXyZ..."
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorValidation": {
+                "title": "Error Validation Response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Validasi gagal"
+                    },
+                    "errors": {
+                        "properties": {
+                            "email": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "example": "Email sudah terdaftar."
+                                }
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorUnauthorized": {
+                "title": "Error Unauthorized",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Email atau password salah"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorForbidden": {
+                "title": "Error Forbidden",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Akses ditolak"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorNotFound": {
+                "title": "Error Not Found",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Data tidak ditemukan"
+                    }
+                },
+                "type": "object"
+            },
+            "SuccessMessage": {
+                "title": "Success Message Response",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Operasi berhasil"
+                    }
+                },
+                "type": "object"
+            },
+            "Program": {
+                "title": "Program Studi",
+                "properties": {
+                    "id_program": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name_program": {
+                        "type": "string",
+                        "example": "Teknik Informatika"
+                    },
+                    "code_program": {
+                        "type": "string",
+                        "example": "TI"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "ApplicantProfileResource": {
+                "title": "Profil Pendaftar",
+                "properties": {
+                    "id_profile": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "id_user": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "registration_number": {
+                        "type": "string",
+                        "example": "REG-2025-0001"
+                    },
+                    "registration_status": {
+                        "type": "string",
+                        "example": "draft"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Nindya Pendaftar"
+                    },
+                    "nik": {
+                        "type": "string",
+                        "example": "3270000000000001"
+                    }
+                },
+                "type": "object"
+            },
+            "DocumentType": {
+                "title": "Tipe Dokumen",
+                "properties": {
+                    "id_document_type": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "document_name": {
+                        "type": "string",
+                        "example": "KTP"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Kartu Tanda Penduduk"
+                    },
+                    "is_mandatory": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "ApplicantDocumentResource": {
+                "title": "Dokumen Pendaftar",
+                "properties": {
+                    "id_document": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "id_profile": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "id_document_type": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "file_url": {
+                        "type": "string",
+                        "example": "http://.../storage/documents/1/file.pdf"
+                    },
+                    "verification_status": {
+                        "type": "string",
+                        "example": "pending"
+                    }
+                },
+                "type": "object"
+            },
+            "GuardianResource": {
+                "title": "Wali Pendaftar",
+                "properties": {
+                    "id_guardian": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "id_profile": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "relationship_type": {
+                        "type": "string",
+                        "example": "Father"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Nama Ayah"
+                    }
+                },
+                "type": "object"
+            },
+            "StatisticsResponse": {
+                "title": "Respon Statistik",
+                "properties": {
+                    "total_pendaftar": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "pendaftar_by_status": {
+                        "type": "object",
+                        "example": {
+                            "draft": 5,
+                            "submitted": 5
+                        }
+                    },
+                    "pendaftar_by_gender": {
+                        "type": "object",
+                        "example": {
+                            "Laki-laki": 6,
+                            "Perempuan": 4
+                        }
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "3. Admin",
+            "description": "3. Admin"
+        },
+        {
+            "name": "1. Autentikasi",
+            "description": "1. Autentikasi"
+        },
+        {
+            "name": "2. Pendaftaran",
+            "description": "2. Pendaftaran"
+        }
+    ]
+}
